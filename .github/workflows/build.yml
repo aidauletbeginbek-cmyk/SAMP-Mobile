@@ -9,29 +9,29 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Скачивание кода и подмодулей
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Настройка Java 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Установка NDK
+      - name: Install NDK
         run: echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.1.10909125"
 
-      - name: Права на gradlew
+      - name: Chmod gradlew
         run: chmod +x gradlew
 
-      - name: Сборка проекта и libsamp.so
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Build libsamp.so
+        run: ./gradlew externalNativeBuildDebug
 
-            - name: Загрузка готовых файлов
-        if: always()
+      - name: Upload libsamp.so
         uses: actions/upload-artifact@v4
         with:
           name: my-libsamp-so
           path: app/build/intermediates/**/libsamp.so
+          
